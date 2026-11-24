@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 async function initConnections() {
   const start = Date.now();
   try {
-    await mongoose.connect(process.env.CRYSTALDB_URI);
+    await mongoose.connect(process.env.HORDDB_URI);
     console.log(`✅ All databases connected in ${Date.now() - start}ms`);
   } catch (err) {
     console.error("❌ MongoDB connection error:", err);

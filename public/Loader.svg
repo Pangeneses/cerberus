@@ -1,0 +1,27 @@
+
+<svg width="120" height="120" viewBox="0 0 120 120"
+     xmlns="http://www.w3.org/2000/svg">
+
+  <circle cx="60" cy="60" r="22" fill="#4da6ff">
+    <animate attributeName="rx"
+             values="22;25;22;19;22"
+             dur="1.2s"
+             repeatCount="indefinite"/>
+  </circle>
+
+  <circle r="10" fill="#4da6ff">
+    <animateMotion
+      dur="1.2s"
+      repeatCount="indefinite"
+      path="M 28 60
+            Q 60 32 92 60
+            Q 60 88 28 60"/>
+  </circle>
+</svg>
+
+
+
+
+
+
+

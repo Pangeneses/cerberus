@@ -23,9 +23,9 @@ app.use(
   "/api/v1",
   cors({
     origin: [
-      "https://crystalphotography.ca",
-      "https://www.crystalphotography.ca",
-      "https://media.crystalphotography.ca",
+      "https://houseofreddragon.com",
+      "https://www.houseofreddragon.com",
+      "https://media.houseofreddragon.com",
     ],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -57,7 +57,7 @@ const server = http.createServer(app);
 
 initializeSFUSignaling(server);
 
-const PORT = process.env.PORT || 5004;
+const PORT = process.env.PORT || 5003;
 
 async function startServer() {
   try {

@@ -6,8 +6,11 @@ const path = require("path");
 const PUBLIC_DIR = path.join(__dirname, "../public");
 
 const MEDIA = {
-  img:   { folder: "image", regex: /^[0-9a-f]{32}\.(webp|jpg|jpeg|png)$/i },
-  audio: { folder: "audio", regex: /^[0-9a-f]{32}\.(mp3|wav|ogg|opus|flac|m4a|aac|webm)$/i },
+  img: { folder: "image", regex: /^[0-9a-f]{32}\.(webp|jpg|jpeg|png)$/i },
+  audio: {
+    folder: "audio",
+    regex: /^[0-9a-f]{32}\.(mp3|wav|ogg|opus|flac|m4a|aac|webm)$/i,
+  },
   video: { folder: "video", regex: /^[0-9a-f]{32}\.(webm|mp4|mov|mkv)$/i },
 };
 
@@ -114,7 +117,7 @@ const fetchDocuments = async (req, res) => {
 
     if (category && category !== "All") {
       query.category = category;
-      if (subcategory) query.subcategory = subcategory;
+      if (subcategory && subcategory !== "All") query.subcategory = subcategory;
     }
 
     if (from || to) {
@@ -123,7 +126,9 @@ const fetchDocuments = async (req, res) => {
       if (to) query.CreatedDate.$lte = to;
     }
 
-    const docs = await DocumentModel.find(query).sort({ CreatedDate: -1 }).lean();
+    const docs = await DocumentModel.find(query)
+      .sort({ CreatedDate: -1 })
+      .lean();
     res
       .status(200)
       .json({ success: true, count: docs.length, Documents: docs });
@@ -153,7 +158,7 @@ const fetchDrafts = async (req, res) => {
 
     if (category && category !== "All") {
       query.category = category;
-      if (subcategory) query.subcategory = subcategory;
+      if (subcategory && subcategory !== "All") query.subcategory = subcategory;
     }
 
     if (from || to) {
@@ -162,7 +167,9 @@ const fetchDrafts = async (req, res) => {
       if (to) query.CreatedDate.$lte = to;
     }
 
-    const docs = await DocumentModel.find(query).sort({ CreatedDate: -1 }).lean();
+    const docs = await DocumentModel.find(query)
+      .sort({ CreatedDate: -1 })
+      .lean();
     res
       .status(200)
       .json({ success: true, count: docs.length, Documents: docs });

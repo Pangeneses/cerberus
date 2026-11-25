@@ -6,11 +6,8 @@ const path = require("path");
 const PUBLIC_DIR = path.join(__dirname, "../public");
 
 const MEDIA = {
-  img: { folder: "image", regex: /^[0-9a-f]{32}\.(webp|jpg|jpeg|png)$/i },
-  audio: {
-    folder: "audio",
-    regex: /^[0-9a-f]{32}\.(mp3|wav|ogg|opus|flac|m4a|aac|webm)$/i,
-  },
+  img:   { folder: "image", regex: /^[0-9a-f]{32}\.(webp|jpg|jpeg|png)$/i },
+  audio: { folder: "audio", regex: /^[0-9a-f]{32}\.(mp3|wav|ogg|opus|flac|m4a|aac|webm)$/i },
   video: { folder: "video", regex: /^[0-9a-f]{32}\.(webm|mp4|mov|mkv)$/i },
 };
 
@@ -37,6 +34,17 @@ const removeMediaFiles = async (doc) => {
       console.error("Media removal failed:", r.reason);
     }
   }
+};
+
+// Files the document listed before the update but no longer lists.
+const droppedMedia = (before, body) => {
+  const dropped = {};
+  for (const field of Object.keys(MEDIA)) {
+    if (!Array.isArray(body[field])) continue;
+    const kept = new Set(body[field]);
+    dropped[field] = (before[field] ?? []).filter((f) => !kept.has(f));
+  }
+  return dropped;
 };
 
 const scanDocuments = async (req, res) => {
@@ -126,9 +134,7 @@ const fetchDocuments = async (req, res) => {
       if (to) query.CreatedDate.$lte = to;
     }
 
-    const docs = await DocumentModel.find(query)
-      .sort({ CreatedDate: -1 })
-      .lean();
+    const docs = await DocumentModel.find(query).sort({ CreatedDate: -1 }).lean();
     res
       .status(200)
       .json({ success: true, count: docs.length, Documents: docs });
@@ -167,9 +173,7 @@ const fetchDrafts = async (req, res) => {
       if (to) query.CreatedDate.$lte = to;
     }
 
-    const docs = await DocumentModel.find(query)
-      .sort({ CreatedDate: -1 })
-      .lean();
+    const docs = await DocumentModel.find(query).sort({ CreatedDate: -1 }).lean();
     res
       .status(200)
       .json({ success: true, count: docs.length, Documents: docs });
@@ -181,15 +185,20 @@ const fetchDrafts = async (req, res) => {
 
 const updateDocument = async (req, res) => {
   try {
+    const before = await DocumentModel.findById(req.params.id).lean();
+    if (!before)
+      return res
+        .status(404)
+        .json({ success: false, message: "Document not found" });
+
     const updated = await DocumentModel.findByIdAndUpdate(
       req.params.id,
       { ...req.body },
       { new: true },
     ).lean();
-    if (!updated)
-      return res
-        .status(404)
-        .json({ success: false, message: "Document not found" });
+
+    await removeMediaFiles(droppedMedia(before, req.body || {}));
+
     res.status(200).json({
       success: true,
       message: "Document updated successfully",
@@ -205,15 +214,20 @@ const updateDocument = async (req, res) => {
 
 const patchDocument = async (req, res) => {
   try {
+    const before = await DocumentModel.findById(req.params.id).lean();
+    if (!before)
+      return res
+        .status(404)
+        .json({ success: false, message: "Document not found" });
+
     const updated = await DocumentModel.findByIdAndUpdate(
       req.params.id,
       { $set: req.body },
       { new: true },
     ).lean();
-    if (!updated)
-      return res
-        .status(404)
-        .json({ success: false, message: "Document not found" });
+
+    await removeMediaFiles(droppedMedia(before, req.body || {}));
+
     res.status(200).json({
       success: true,
       message: "Document patched successfully",

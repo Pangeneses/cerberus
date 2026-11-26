@@ -4,6 +4,8 @@ const path = require('path');
 
 const { upload } = require('../../middleware/multer.middleware');
 
+const { guardReferencedMedia } = require('../../middleware/media.guard.middleware');
+
 const fs = require('fs');
 const crypto = require('crypto');
 
@@ -74,10 +76,7 @@ router.post(
 
 router.delete(
   '/:folder/:filename',
-  (req, res, next) => {
-    req.params.filename = path.basename(req.params.filename);
-    next();
-  },
+  guardReferencedMedia,
   videoController.deleteVideo
 );
 

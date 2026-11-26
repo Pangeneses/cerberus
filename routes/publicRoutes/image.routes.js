@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const path = require('path');
 
 const { upload } = require('../../middleware/multer.middleware');
 const imageController = require('../../controllers/image.controller');
+
+const { guardReferencedMedia } = require('../../middleware/media.guard.middleware');
 
 router.post(
   '/:folder',
@@ -13,10 +14,7 @@ router.post(
 
 router.delete(
   '/:folder/:filename',
-  (req, res, next) => {
-    req.params.filename = path.basename(req.params.filename);
-    next();
-  },
+  guardReferencedMedia,
   imageController.deleteImage
 );
 

@@ -12,7 +12,7 @@ require("dotenv").config({ path: path.join(__dirname, "../.env") });
 const mongoose = require("mongoose");
 const DocumentModel = require("../models/document.model");
 
-const MAX_AGE_HOURS = 24;
+const MAX_AGE_HOURS = Number(process.env.PRUNE_AGE_HOURS ?? 24);
 const PUBLIC_DIR = path.join(__dirname, "../public");
 
 const MEDIA = {

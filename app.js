@@ -23,6 +23,8 @@ app.use(
   "/api/v1",
   cors({
     origin: [
+      "http://localhost:4200",
+      "http://localhost:5173",
       "https://houseofreddragon.com",
       "https://www.houseofreddragon.com",
       "https://media.houseofreddragon.com",
